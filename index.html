@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>সাউথ বাংলা টেলিকম — POS (GitHub Pages Ready)</title>
+<style>
+  :root{
+    --bg:#0f172a;--card:#0b1220;--muted:#94a3b8;--primary:#22c55e;--primary-2:#16a34a;
+    --accent:#38bdf8;--danger:#ef4444;--ring:#334155;--text:#e2e8f0;--soft:#111827;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,"Helvetica Neue",Arial,"Noto Sans",sans-serif;background:linear-gradient(180deg,#0b1020,#090e1a);color:var(--text)}
+  header{position:sticky;top:0;z-index:50;background:rgba(13,18,33,.8);backdrop-filter:blur(10px);border-bottom:1px solid #1f2937}
+  .wrap{max-width:1100px;margin:0 auto;padding:16px}
+  .brand{display:flex;align-items:center;gap:12px}
+  .brand h1{margin:0;font-size:18px;letter-spacing:.3px}
+  nav{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+  nav button{background:#0f172a;border:1px solid var(--ring);color:var(--text);padding:8px 12px;border-radius:10px;cursor:pointer}
+  nav button.active,nav button:hover{border-color:var(--accent);color:#fff}
+  .grid{display:grid;gap:16px;grid-template-columns:repeat(12,1fr)}
+  .card{grid-column:span 12;background:radial-gradient(1200px 200px at -10% -30%,rgba(56,189,248,.15),transparent),linear-gradient(180deg,#0b1220,#0a1020);
+        border:1px solid #1f2937;border-radius:18px;padding:16px;box-shadow:0 8px 30px rgba(0,0,0,.25)}
+  .card h2{margin:.1rem 0 0.6rem;font-size:18px;color:#cbd5e1}
+  .row{display:flex;gap:8px;flex-wrap:wrap}
+  input,select{background:#0f172a;border:1px solid var(--ring);color:var(--text);padding:10px 12px;border-radius:10px;outline:none;min-width:140px}
+  input:focus,select:focus{border-color:var(--accent)}
+  table{width:100%;border-collapse:collapse;border-radius:12px;overflow:hidden}
+  th,td{padding:10px 12px;border-bottom:1px solid #1f2937;text-align:center}
+  thead th{background:#0f172a;color:#cbd5e1}
+  tbody tr:hover{background:#0c1426}
+  .btn{background:var(--primary);color:#041021;border:none;border-radius:10px;padding:10px 14px;cursor:pointer;font-weight:600}
+  .btn:hover{background:var(--primary-2)}
+  .btn-outline{background:transparent;border:1px solid var(--ring);color:#dbe5f3}
+  .btn-danger{background:var(--danger);color:#fff}
+  .kpi{display:grid;grid-template-columns:repeat(12,1fr);gap:12px}
+  .kpi .tile{grid-column:span 12;background:#0f172a;border:1px solid #1f2937;border-radius:14px;padding:14px}
+  .tile .label{color:var(--muted);font-size:12px}
+  .tile .value{font-size:22px;font-weight:700;margin-top:6px}
+  @media(min-width:720px){.kpi .tile{grid-column:span 4}}
+  .right{margin-left:auto}
+  .muted{color:var(--muted)}
+  .note{font-size:12px;color:#9aa7bf}
+  .hidden{display:none}
+  footer{padding:40px 0;color:#8aa0bf;text-align:center}
+  .badge{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border:1px solid #1f2937;border-radius:999px;background:#0b1325;font-size:12px}
+  .section-title{display:flex;align-items:center;gap:10px;justify-content:space-between;margin-bottom:10px}
+  .section-title .actions{display:flex;gap:8px;flex-wrap:wrap}
+  .print-area{display:none}
+  @media print{
+    header,nav,.no-print{display:none!important}
+    .print-area{display:block;color:#000}
+    body{background:#fff;color:#000}
+    table{border:1px solid #000}
+    th,td{border:1px solid #000}
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="brand">
+      <span class="badge">🏪 South Bangla Telecom</span>
+      <div class="note">ঠিকানা: বরিশাল • মোবাইল: 01711374224</div>
+    </div>
+    <nav class="no-print">
+      <button data-page="home" class="active">হোম</button>
+      <button data-page="stock">স্টক</button>
+      <button data-page="sales">বিক্রয়</button>
+      <button data-page="report">রিপোর্ট</button>
+      <div class="right row">
+        <button id="btn-backup" class="btn-outline">⬇️ ব্যাকআপ</button>
+        <input id="restore-input" type="file" accept="application/json" class="hidden">
+        <button id="btn-restore" class="btn-outline">⤴️ রিস্টোর</button>
+      </div>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <!-- HOME -->
+  <section id="page-home" class="card">
+    <div class="section-title">
+      <h2>📊 ড্যাশবোর্ড</h2>
+      <span class="muted">আজ: <span id="todayLabel"></span></span>
+    </div>
+    <div class="kpi">
+      <div class="tile">
+        <div class="label">আজকের মোট বিক্রি</div>
+        <div id="kpi-today" class="value">৳ 0</div>
+      </div>
+      <div class="tile">
+        <div class="label">মোট পণ্য</div>
+        <div id="kpi-products" class="value">0</div>
+      </div>
+      <div class="tile">
+        <div class="label">মোট স্টক (পিস)</div>
+        <div id="kpi-qty" class="value">0</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- STOCK -->
+  <section id="page-stock" class="card hidden">
+    <div class="section-title">
+      <h2>📦 স্টক ম্যানেজমেন্ট</h2>
+      <div class="actions">
+        <button class="btn-outline" id="export-stock-csv">CSV</button>
+      </div>
+    </div>
+    <div class="row">
+      <input id="stk-name" placeholder="পণ্যের নাম" />
+      <input id="stk-qty" type="number" min="1" placeholder="পরিমাণ" />
+      <input id="stk-buy" type="number" min="0" step="0.01" placeholder="ক্রয় দর (৳)" />
+      <button id="stk-add" class="btn">➕ যোগ করুন</button>
+    </div>
+    <div class="note">নোট: ক্রয় দর সংরক্ষণ করা হবে; রিপোর্টে লাভ হিসাব করতে ব্যবহার হবে।</div>
+    <table id="tbl-stock">
+      <thead><tr><th>ক্রমিক</th><th>পণ্যের নাম</th><th>পরিমাণ</th><th>ক্রয় দর (৳)</th><th class="no-print">অ্যাকশন</th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </section>
+
+  <!-- SALES -->
+  <section id="page-sales" class="card hidden">
+    <div class="section-title">
+      <h2>🛒 বিক্রয় ম্যানেজমেন্ট</h2>
+      <div class="actions">
+        <span class="muted">তারিখ: <span id="saleDateLabel"></span></span>
+      </div>
+    </div>
+    <div class="row">
+      <input id="cus-name" placeholder="কাস্টমারের নাম (ঐচ্ছিক)">
+      <input id="cus-addr" placeholder="ঠিকানা (ঐচ্ছিক)">
+    </div>
+    <div class="row">
+      <input id="sale-prod" list="datalist-products" placeholder="পণ্যের নাম (অটো সার্চ)" />
+      <datalist id="datalist-products"></datalist>
+      <input id="sale-qty" type="number" min="1" placeholder="পরিমাণ">
+      <input id="sale-price" type="number" min="0" step="0.01" placeholder="দর (৳)">
+      <button id="add-line" class="btn">➕ তালিকায় যোগ</button>
+    </div>
+    <table id="tbl-sales">
+      <thead><tr><th>ক্রমিক</th><th>পণ্যের নাম</th><th>পরিমাণ</th><th>দর (৳)</th><th>দাম (৳)</th><th class="no-print">অ্যাকশন</th></tr></thead>
+      <tbody></tbody>
+    </table>
+    <div class="section-title">
+      <div class="note">তালিকায় যোগ করা পণ্যগুলোর সারাংশ</div>
+      <div class="actions"><strong>মোট: ৳ <span id="grand-total">0</span></strong></div>
+    </div>
+    <button id="btn-complete" class="btn">✅ বিক্রয় সম্পন্ন (প্রিন্ট)</button>
+  </section>
+
+  <!-- REPORT -->
+  <section id="page-report" class="card hidden">
+    <div class="section-title">
+      <h2>📑 দৈনিক রিপোর্ট</h2>
+      <div class="actions">
+        <input id="rep-date" type="date">
+        <button id="rep-csv" class="btn-outline">CSV</button>
+      </div>
+    </div>
+    <table id="tbl-report">
+      <thead><tr><th>তারিখ</th><th>কাস্টমার</th><th>পণ্যের নাম</th><th>পরিমাণ</th><th>দর (৳)</th><th>দাম (৳)</th></tr></thead>
+      <tbody></tbody>
+    </table>
+    <div class="kpi" style="margin-top:12px">
+      <div class="tile"><div class="label">মোট বিক্রি</div><div id="sum-sales" class="value">৳ 0</div></div>
+      <div class="tile"><div class="label">মোট আইটেম</div><div id="sum-items" class="value">0</div></div>
+      <div class="tile"><div class="label">আনুমানিক লাভ</div><div id="sum-profit" class="value">৳ 0</div></div>
+    </div>
+  </section>
+
+  <!-- PRINT AREA -->
+  <section id="print-area" class="print-area">
+    <h2 style="margin:0 0 8px">South Bangla Telecom</h2>
+    <div>ঠিকানা: বরিশাল | মোবাইল: 01711374224</div>
+    <hr>
+    <div id="inv-meta"></div>
+    <table style="width:100%;border-collapse:collapse;margin-top:10px">
+      <thead><tr><th>ক্র.</th><th>পণ্য</th><th>পরিমাণ</th><th>দর</th><th>দাম</th></tr></thead>
+      <tbody id="inv-body"></tbody>
+    </table>
+    <h3 style="text-align:right">মোট: ৳ <span id="inv-total">0</span></h3>
+    <p style="font-size:12px;text-align:center">ধন্যবাদ!</p>
+  </section>
+
+</main>
+
+<footer class="wrap">© South Bangla Telecom — Lightweight POS (LocalStorage)</footer>
+
+<script>
+  // ====== Storage Helpers ======
+  const KEY_STOCK = "sbt_stock_v1";
+  const KEY_SALES = "sbt_sales_v1";
+  const KEY_BACKUP_MARK = "sbt_backup_mark";
+
+  const $ = (q)=>document.querySelector(q);
+  const $$ = (q)=>document.querySelectorAll(q);
+  const fmt = n => (Number(n)||0).toLocaleString("bn-BD");
+  const todayISO = ()=>{ const d=new Date(); d.setHours(0,0,0,0); return d.toISOString().slice(0,10); };
+  const todayLabel = ()=> new Date().toLocaleDateString("bn-BD",{year:'numeric',month:'long',day:'numeric'});
+
+  function read(key, def){ try{ return JSON.parse(localStorage.getItem(key)) ?? def }catch{ return def } }
+  function write(key, val){ localStorage.setItem(key, JSON.stringify(val)) }
+
+  // ====== App State ======
+  let STOCK = read(KEY_STOCK, []);        // [{name, qty, buy}]
+  let SALES = read(KEY_SALES, []);        // [{date, customer, address, items:[{name,qty,price,total}], total}]
+
+  // ====== Nav ======
+  $$("#header nav button, nav button").forEach(()=>{}); // keep
+  document.querySelectorAll("nav button[data-page]").forEach(btn=>{
+    btn.addEventListener("click",()=>{
+      document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));
+      btn.classList.add("active");
+      const id = btn.dataset.page;
+      document.querySelectorAll("main > section.card").forEach(sec=>sec.classList.toggle("hidden", sec.id!=="page-"+id));
+      if(id==="home") refreshDashboard();
+      if(id==="stock") renderStock();
+      if(id==="sales") refreshSaleUI();
+      if(id==="report") renderReport();
+    });
+  });
+
+  // ====== Init Labels ======
+  $("#todayLabel").textContent = todayLabel();
+  $("#saleDateLabel").textContent = todayLabel();
+
+  // ====== STOCK ======
+  function renderStock(){
+    const tb = $("#tbl-stock tbody");
+    tb.innerHTML = "";
+    STOCK.forEach((p,i)=>{
+      const tr = document.createElement("tr");
+      tr.innerHTML = `<td>${i+1}</td><td>${p.name}</td><td>${fmt(p.qty)}</td><td>${fmt(p.buy)}</td>
+      <td class="no-print"><button class="btn-outline" data-i="${i}">✏️</button> <button class="btn-danger" data-d="${i}">🗑️</button></td>`;
+      tb.appendChild(tr);
+    });
+    // datalist refresh
+    const dl = $("#datalist-products");
+    dl.innerHTML = "";
+    STOCK.forEach(p=>{
+      const o=document.createElement("option"); o.value=p.name; dl.appendChild(o);
+    });
+    // KPI
+    $("#kpi-products").textContent = fmt(STOCK.length);
+    $("#kpi-qty").textContent = fmt(STOCK.reduce((a,b)=>a+(Number(b.qty)||0),0));
+  }
+  $("#stk-add").addEventListener("click", ()=>{
+    const name=$("#stk-name").value.trim();
+    const qty=Number($("#stk-qty").value); const buy=Number($("#stk-buy").value);
+    if(!name || qty<=0) return alert("নাম ও পরিমাণ দিন");
+    const existing = STOCK.find(p=>p.name===name);
+    if(existing){ existing.qty += qty; existing.buy = buy || existing.buy; }
+    else{ STOCK.push({name, qty, buy: buy||0}); }
+    write(KEY_STOCK, STOCK); renderStock();
+    $("#stk-name").value=""; $("#stk-qty").value=""; $("#stk-buy").value="";
+  });
+  $("#tbl-stock").addEventListener("click", (e)=>{
+    const i=e.target.dataset?.i; const d=e.target.dataset?.d;
+    if(i!==undefined){ const p=STOCK[i]; const nq = prompt("নতুন পরিমাণ", p.qty); if(nq!==null){ p.qty=Number(nq)||p.qty; }
+      const nb = prompt("নতুন ক্রয় দর", p.buy); if(nb!==null){ p.buy=Number(nb)||p.buy; }
+      write(KEY_STOCK, STOCK); renderStock(); }
+    if(d!==undefined){ if(confirm("মুছবেন?")){ STOCK.splice(Number(d),1); write(KEY_STOCK,STOCK); renderStock(); } }
+  });
+  $("#export-stock-csv").addEventListener("click", ()=>{
+    const rows=[["ক্রমিক","পণ্য","পরিমাণ","ক্রয় দর"]].concat(
+      STOCK.map((p,i)=>[i+1,p.name,p.qty,p.buy])
+    );
+    downloadCSV(rows, `stock_${todayISO()}.csv`);
+  });
+
+  // ====== SALES ======
+  let CART = []; // temp items in current sale
+  function refreshSaleUI(){
+    const tb=$("#tbl-sales tbody");
+    tb.innerHTML="";
+    let total=0;
+    CART.forEach((it,i)=>{
+      total+=it.total;
+      const tr=document.createElement("tr");
+      tr.innerHTML=`<td>${i+1}</td><td>${it.name}</td><td>${fmt(it.qty)}</td><td>${fmt(it.price)}</td><td>${fmt(it.total)}</td>
+        <td class="no-print"><button class="btn-outline" data-e="${i}">✏️</button> <button class="btn-danger" data-x="${i}">🗑️</button></td>`;
+      tb.appendChild(tr);
+    });
+    $("#grand-total").textContent = fmt(total);
+  }
+  $("#add-line").addEventListener("click", ()=>{
+    const name=$("#sale-prod").value.trim(); const qty=Number($("#sale-qty").value); const price=Number($("#sale-price").value);
+    if(!name || qty<=0 || price<0) return alert("পণ্য/পরিমাণ/দর ঠিক দিন");
+    const total = qty*price;
+    CART.push({name, qty, price, total});
+    $("#sale-prod").value=""; $("#sale-qty").value=""; $("#sale-price").value="";
+    refreshSaleUI();
+  });
+  $("#tbl-sales").addEventListener("click",(e)=>{
+    const eidx=e.target.dataset?.e; const xidx=e.target.dataset?.x;
+    if(eidx!==undefined){
+      const it=CART[eidx];
+      const nq=prompt("পরিমাণ", it.qty); if(nq!==null) it.qty=Number(nq)||it.qty;
+      const np=prompt("দর", it.price); if(np!==null) it.price=Number(np)||it.price;
+      it.total = it.qty*it.price; refreshSaleUI();
+    }
+    if(xidx!==undefined){ CART.splice(Number(xidx),1); refreshSaleUI(); }
+  });
+
+  $("#btn-complete").addEventListener("click", ()=>{
+    if(CART.length===0) return alert("তালিকা খালি");
+    // check stock
+    for(const it of CART){
+      const st=STOCK.find(s=>s.name===it.name);
+      if(!st || st.qty<it.qty) return alert(`স্টকে পর্যাপ্ত নেই: ${it.name}`);
+    }
+    // reduce stock
+    for(const it of CART){
+      const st=STOCK.find(s=>s.name===it.name);
+      st.qty -= it.qty;
+    }
+    write(KEY_STOCK, STOCK);
+
+    const sale={
+      date: todayISO(),
+      customer: $("#cus-name").value.trim(),
+      address: $("#cus-addr").value.trim(),
+      items: CART.map(x=>({...x})),
+      total: CART.reduce((a,b)=>a+b.total,0)
+    };
+    SALES.push(sale); write(KEY_SALES, SALES);
+
+    // Prepare print
+    $("#inv-meta").innerHTML = `তারিখ: ${new Date().toLocaleDateString("bn-BD")}<br>কাস্টমার: ${sale.customer||"-"} ${sale.address?("• "+sale.address):""}`;
+    const ib=$("#inv-body"); ib.innerHTML="";
+    sale.items.forEach((it,i)=>{
+      const tr=document.createElement("tr");
+      tr.innerHTML=`<td>${i+1}</td><td>${it.name}</td><td>${it.qty}</td><td>${it.price}</td><td>${it.total}</td>`;
+      ib.appendChild(tr);
+    });
+    $("#inv-total").textContent = fmt(sale.total);
+
+    CART=[]; refreshSaleUI(); renderStock(); renderReport(); refreshDashboard();
+    setTimeout(()=>window.print(), 150); // auto print
+  });
+
+  // ====== REPORT ======
+  function renderReport(){
+    const d=$("#rep-date").value || todayISO();
+    $("#rep-date").value = d;
+    const tb=$("#tbl-report tbody"); tb.innerHTML="";
+    let sum=0, items=0, profit=0;
+    SALES.filter(s=>s.date===d).forEach(sale=>{
+      sale.items.forEach(it=>{
+        sum += it.total; items += it.qty;
+        const st=STOCK.find(p=>p.name===it.name);
+        const buy = st ? Number(st.buy)||0 : 0;
+        profit += (it.price - buy) * it.qty;
+        const tr=document.createElement("tr");
+        tr.innerHTML=`<td>${sale.date}</td><td>${sale.customer||""}</td><td>${it.name}</td><td>${it.qty}</td><td>${it.price}</td><td>${it.total}</td>`;
+        tb.appendChild(tr);
+      });
+    });
+    $("#sum-sales").textContent="৳ "+fmt(sum);
+    $("#sum-items").textContent=fmt(items);
+    $("#sum-profit").textContent="৳ "+fmt(profit);
+  }
+  $("#rep-date").addEventListener("change", renderReport);
+  $("#rep-csv").addEventListener("click", ()=>{
+    const d=$("#rep-date").value || todayISO();
+    const rows=[["তারিখ","কাস্টমার","পণ্য","পরিমাণ","দর","দাম"]];
+    SALES.filter(s=>s.date===d).forEach(sale=>{
+      sale.items.forEach(it=> rows.push([sale.date,sale.customer||"",it.name,it.qty,it.price,it.total]))
+    });
+    downloadCSV(rows, `report_${d}.csv`);
+  });
+
+  // ====== DASHBOARD ======
+  function refreshDashboard(){
+    // today sales sum
+    const d=todayISO();
+    const sum = SALES.filter(s=>s.date===d).reduce((a,s)=>a+s.total,0);
+    $("#kpi-today").textContent = "৳ "+fmt(sum);
+    $("#kpi-products").textContent = fmt(STOCK.length);
+    $("#kpi-qty").textContent = fmt(STOCK.reduce((a,b)=>a+(Number(b.qty)||0),0));
+  }
+
+  // ====== Backup / Restore ======
+  function backupNow(){
+    const data={stock:STOCK, sales:SALES, ts:new Date().toISOString()};
+    const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
+    const a=document.createElement("a");
+    a.href=URL.createObjectURL(blob);
+    a.download=`backup_${todayISO()}.json`; a.click();
+    URL.revokeObjectURL(a.href);
+  }
+  $("#btn-backup").addEventListener("click", backupNow);
+  $("#btn-restore").addEventListener("click", ()=>$("#restore-input").click());
+  $("#restore-input").addEventListener("change", async (e)=>{
+    const file=e.target.files?.[0]; if(!file) return;
+    const txt = await file.text();
+    try{
+      const data=JSON.parse(txt);
+      if(!Array.isArray(data.stock) || !Array.isArray(data.sales)) throw 0;
+      STOCK=data.stock; SALES=data.sales;
+      write(KEY_STOCK,STOCK); write(KEY_SALES,SALES);
+      alert("রিস্টোর সম্পন্ন ✅");
+      renderStock(); renderReport(); refreshDashboard(); refreshSaleUI();
+    }catch{ alert("ফাইল ফরম্যাট ভুল"); }
+    e.target.value="";
+  });
+
+  // Auto daily backup (once per day)
+  (function autoBackup(){
+    const today = todayISO();
+    const mark = read(KEY_BACKUP_MARK, "");
+    if(mark!==today){
+      write(KEY_BACKUP_MARK, today);
+      setTimeout(backupNow, 800); // small delay after first load
+    }
+  })();
+
+  // CSV helper
+  function downloadCSV(rows, filename){
+    const csv = rows.map(r=>r.map(v=>`"${String(v).replaceAll('"','""')}"`).join(",")).join("\n");
+    const blob = new Blob([csv],{type:"text/csv;charset=utf-8;"});
+    const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download=filename; a.click();
+    URL.revokeObjectURL(a.href);
+  }
+
+  // Initial
+  renderStock(); renderReport(); refreshDashboard(); refreshSaleUI();
+</script>
+</body>
+</html>
